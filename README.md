@@ -17,6 +17,7 @@ Select an audio or video layer, click **Generate Captions**, and Autosay creates
 - Respects the layer's trim, start time and time stretch
 - **Rebuild** restyles from the last transcript without transcribing again
 - Also writes an `.srt` subtitle file
+- Runs in the background with live progress and a Cancel button — AE never freezes
 - Everything is a single undo step
 
 ## Requirements
@@ -41,7 +42,9 @@ Then, in After Effects:
 1. Enable **Settings → Scripting & Expressions → Allow Scripts to Write Files and Access Network**
 2. Restart AE and open **Window → AutoCaptions.jsx**
 
-The first run of each model downloads it (small ≈ 480 MB, tiny ≈ 75 MB).
+The model dropdown marks each model **(ready)** if it's already downloaded, or shows the size it
+needs to download on first use. Downloading happens before transcription starts and needs an
+internet connection — the panel shows "Downloading..." the whole time and stays usable.
 
 ## Usage
 
@@ -49,7 +52,12 @@ The first run of each model downloads it (small ≈ 480 MB, tiny ≈ 75 MB).
 2. Pick a model and language, adjust caption length and style
 3. Click **Generate Captions**
 
-AE is unresponsive while transcription runs. A short clip on `small` takes a few seconds on Apple Silicon, and longer clips or bigger models take longer.
+Transcription runs as a **background process**, so After Effects stays responsive. The panel shows
+live progress ("Transcribing... 40%") and a **Cancel** button. A short clip on `small` takes a few
+seconds on Apple Silicon; long clips and bigger models take proportionally longer.
+
+If a run fails, **Show last run's log** prints the transcriber's full output. Run files are kept in
+`~/Library/Application Support/AutoCaptions/runs/`.
 
 | Model | Speed | Accuracy |
 |---|---|---|
@@ -66,6 +74,20 @@ The transcriber also works on its own:
 ```
 
 This writes `out.json` (captions with word timings) and `out.srt`.
+
+## Troubleshooting
+
+**The panel sits on "Downloading..." for a long time.** The model you picked isn't cached yet and
+is being fetched from Hugging Face. Pick a model marked **(ready)** to start instantly, or wait —
+on a slow connection even the 75 MB `tiny` model can take several minutes. Downloading only
+happens once per model.
+
+**"The transcriber didn't start."** The panel gives up after 20 seconds and shows the log. The
+usual cause is that **Settings → Scripting & Expressions → Allow Scripts to Write Files and Access
+Network** is off.
+
+**Nothing happens when I click Generate.** Click once in the comp's timeline so exactly one
+audio/video layer is selected; the panel needs a footage layer with a real source file on disk.
 
 ## Limitations
 
